@@ -1,0 +1,43 @@
+# Application ArgoCD n°2 : déploie le CHART HELM du dossier helm/tp-revision
+# ArgoCD exécute « helm template » lui-même : aucune release Helm n'est créée côté cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: artik8s-helm
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: formation
+  source:
+    repoURL: https://github.com/houcemdevops007/tp-revision-k8s.git
+    targetRevision: main
+    path: helm/tp-revision
+    helm:
+      releaseName: artik8s
+      # Fichiers de values, appliqués dans l'ordre : le dernier gagne
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+      # Surcharges ponctuelles, prioritaires sur les valueFiles
+      parameters:
+        - name: image.tag
+          value: "1.0.0"
+        - name: ingress.host
+          value: artik8s-helm.efi.local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tp-revision-helm
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: artik8s-tp-revision-backend-read
+      jsonPointers:
+        - /spec/replicas

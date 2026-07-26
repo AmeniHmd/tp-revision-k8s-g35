@@ -1,0 +1,20 @@
+✅ {{ .Chart.Name }} {{ .Chart.Version }} — release « {{ .Release.Name }} » installée dans le namespace {{ .Release.Namespace }}.
+
+Composants déployés :
+  • frontend        ({{ .Values.frontend.replicaCount }} réplique(s))
+  • backend-write   ({{ .Values.backendWrite.replicaCount }} réplique(s))
+  • backend-read    ({{ if .Values.backendRead.autoscaling.enabled }}HPA {{ .Values.backendRead.autoscaling.minReplicas }}→{{ .Values.backendRead.autoscaling.maxReplicas }}{{ else }}{{ .Values.backendRead.replicaCount }} réplique(s){{ end }})
+  • postgresql      ({{ if .Values.postgres.persistence.enabled }}volume {{ .Values.postgres.persistence.size }}{{ else }}SANS persistance — données perdues au redémarrage{{ end }})
+
+Vérifier le déploiement :
+  kubectl get all,pvc,ingress,hpa -n {{ .Release.Namespace }}
+  kubectl rollout status deploy/{{ include "tp-revision.fullname" . }}-backend-read -n {{ .Release.Namespace }}
+
+{{ if .Values.ingress.enabled -}}
+Accéder à l'application :
+  echo "<IP_INGRESS>  {{ .Values.ingress.host }}" | sudo tee -a /etc/hosts
+  {{ if .Values.ingress.tls.enabled }}https{{ else }}http{{ end }}://{{ .Values.ingress.host }}
+{{- else -}}
+Ingress désactivé — accès par port-forward :
+  kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "tp-revision.fullname" . }}-frontend 8080:80
+{{- end }}
