@@ -5,7 +5,7 @@ config:
   appEnv: production
 
 postgres:
-  existingSecret: postgres-credentials
+  existingSecret: "" #postgres-credentials
   persistence:
     size: 50Gi
     storageClass: ""
