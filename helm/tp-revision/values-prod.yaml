@@ -5,7 +5,7 @@ config:
   appEnv: production
 
 postgres:
-  existingSecret: postgres-credentials   # secret géré hors de Helm (Vault, SOPS…)
+  existingSecret: "" #postgres-credentials   # secret géré hors de Helm (Vault, SOPS…)
   persistence:
     size: 2Gi
     storageClass: ""             # vrai stockage réseau, plus de hostPath

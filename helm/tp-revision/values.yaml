@@ -13,8 +13,10 @@ config:
 postgres:
   enabled: true
   image: postgres:16-alpine
-  database: artik8s
-  username: artik8s
+  data:
+
+  database: YXJ0aWs4cw==
+  username: YXJ0aWs4cw==
   password: VHBSZXZpc2lvbl8yMDI2
   existingSecret: ""          # si renseigné, le chart NE crée PAS le Secret
   resources:
