@@ -1,0 +1,54 @@
+{{- $frontend := dict "frontend" .Values.frontend -}}
+{{- range $name, $cfg := $frontend }}
+{{- $root := $ }}
+# k8s/07-deployment-frontend.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tp-revision.fullname" $root }}-frontend
+  labels:
+    {{- include "tp-revision.labels" $root | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  replicas: {{ $cfg.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "tp-revision.selectorLabels" (dict "root" $root "component" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tp-revision.selectorLabels" (dict "root" $root "component" $name) | nindent 8 }}
+      annotations:
+            # Redémarre les pods automatiquement quand la ConfigMap change
+        checksum/config: {{ include (print $root.Template.BasePath "/configmap.yaml") $root | sha256sum }}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ include "tp-revision.image" (dict "root" $root "component" $name) }}
+          ports:
+            - containerPort: {{ $cfg.port }}
+          readinessProbe:
+            httpGet:
+              # « backend-read » -> « read » : le chemin est calculé
+              path: /api/{{ trimPrefix "backend-" $name }}/readyz
+              port: {{ $cfg.port }}
+          resources:
+            {{- toYaml $cfg.resources | nindent 12 }}
+
+---
+
+# k8s/08-service-frontend.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tp-revision.fullname" $root }}-{{ $name }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "tp-revision.selectorLabels" (dict "root" $root "component" $name) | nindent 4 }}
+  ports:
+    - name: http
+      port: 80              # port du Service
+      targetPort: {{ $cfg.port }}      # port du conteneur
+---
+{{- end }}
