@@ -5,23 +5,27 @@ config:
   appEnv: production
 
 postgres:
-  #existingSecret: "" #postgres-credentials   # secret géré hors de Helm (Vault, SOPS…)
+  existingSecret: postgres-credentials
   persistence:
-    size: 2Gi
-    storageClass: ""             # vrai stockage réseau, plus de hostPath
+    size: 50Gi
+    storageClass: ""
   resources:
-    requests: { cpu: 500m, memory: 1Gi }
-    limits:   { cpu: 2, memory: 4Gi }
+    requests: { cpu: 100m, memory: 256Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
 
 frontend:
-  replicaCount: 3
+  replicaCount: 1
+
 backendWrite:
-  replicaCount: 3
+  replicaCount: 1
+
 backendRead:
   autoscaling:
-    minReplicas: 3
-    maxReplicas: 20
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
     targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
 
 ingress:
   host: artik8s.efi-academy.com
