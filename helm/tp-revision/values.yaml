@@ -13,8 +13,6 @@ config:
 postgres:
   enabled: true
   image: postgres:16-alpine
-  data:
-
   database: YXJ0aWs4cw==
   username: YXJ0aWs4cw==
   password: VHBSZXZpc2lvbl8yMDI2
